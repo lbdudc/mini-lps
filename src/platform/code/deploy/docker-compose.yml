@@ -6,6 +6,7 @@
 # the requests to nginx.
 /*% const portable = getExtraConfigFromSpec(data, 'portable', '') === 'true'; %*/
 /*% const hasLiveLayers = ((data.mapViewer && data.mapViewer.layers) || []).some(function(l) { return l.live; }); %*/
+/*% const hasHeatmapStyles = ((data.mapViewer && data.mapViewer.styles) || []).some(function(s) { return s.sld && s.sld.indexOf('vec:Heatmap') !== -1; }); %*/
 /*% const isolatedGeoserver = getExtraConfigFromSpec(data, 'isolated_geoserver', '') === 'true'; %*/
 /*% const domain = feature.D_C_Nginx ? getExtraConfigFromSpec(data, 'domain', '') : ''; %*/
 services:
@@ -219,6 +220,11 @@ services:
     environment:
       - CORS_ENABLED=${GEOSERVER_CORS_ENABLED}
       - INSTALL_EXTENSIONS=${GEOSERVER_INSTALL_EXTENSIONS}
+      /*% if (hasHeatmapStyles) { %*/
+      # A layer is styled with vec:Heatmap, a rendering transformation of the WPS extension.
+      # Only the transformation is wanted: GeoServerInit closes the WPS service itself.
+      - STABLE_EXTENSIONS=wps
+      /*% } %*/
       - EXTRA_JAVA_OPTS=${GEOSERVER_EXTRA_JAVA_OPTS}
       - GEOSERVER_CSRF_WHITELIST=${GEOSERVER_CSRF_WHITELIST}
       - GEOSERVER_ADMIN_USER=${GEOSERVER_ADMIN_USER}

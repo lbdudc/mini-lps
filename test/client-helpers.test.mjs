@@ -117,3 +117,52 @@ test("legend: a layer without a legend source has no request", async () => {
   assert.equal(legendSourceUrl({ getIconUrl: (h, w) => `http://x/wms?height=${h}&width=${w}` }, 20), "http://x/wms?height=20&width=20");
   assert.equal(legendSourceUrl({ getIconUrl: () => { throw new Error("no style"); } }), null);
 });
+
+const crs = { code: "EPSG:3857", project: (p) => ({ x: p.lng * 10, y: p.lat * 10 }) };
+const view = {
+  getSouthWest: () => ({ lng: 1, lat: 2 }),
+  getNorthEast: () => ({ lng: 3, lat: 4 }),
+};
+
+test("heatmap: only a layer whose default style is a heatmap is drawn as one image", async () => {
+  const { isHeatmapLayer } = await load("common/single-image-wms.js");
+  const styles = {
+    styles: [
+      { name: "heat", sld: '<ogc:Function name="vec:Heatmap">' },
+      { name: "plain", sld: "<se:Fill/>" },
+      { name: "bare" },
+    ],
+  };
+  assert.equal(isHeatmapLayer({ defaultStyle: "heat" }, styles), true);
+  assert.equal(isHeatmapLayer({ defaultStyle: "plain" }, styles), false);
+  assert.equal(isHeatmapLayer({ defaultStyle: "bare" }, styles), false);
+  assert.equal(isHeatmapLayer({}, styles), false);
+  assert.equal(isHeatmapLayer({ defaultStyle: "heat" }, undefined), false);
+});
+
+test("heatmap: the request covers the visible map in one image", async () => {
+  const { getMapParams } = await load("common/single-image-wms.js");
+  const params = getMapParams(
+    { version: "1.1.1", layers: "app:t_crimes", cql_filter: "a = 1", tileSize: {} },
+    view,
+    { x: 1440, y: 900 },
+    crs
+  );
+  assert.deepEqual(params, {
+    version: "1.1.1",
+    layers: "app:t_crimes",
+    cql_filter: "a = 1",
+    width: 1440,
+    height: 900,
+    bbox: "10,20,30,40",
+    srs: "EPSG:3857",
+  });
+});
+
+test("heatmap: WMS 1.3.0 names the CRS differently and puts latitude first in 4326", async () => {
+  const { getMapParams } = await load("common/single-image-wms.js");
+  const degrees = { code: "EPSG:4326", project: (p) => ({ x: p.lng, y: p.lat }) };
+  const params = getMapParams({ version: "1.3.0" }, view, { x: 10, y: 10 }, degrees);
+  assert.equal(params.crs, "EPSG:4326");
+  assert.equal(params.bbox, "2,1,4,3");
+});
