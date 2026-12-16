@@ -98,6 +98,9 @@ public class GeoServerInit {
             } else {
               reloadWMSLayersBbox(); // We send a request to the GeoServer to reload the bbox of the WMS layers
             }
+            /*% if (((data.mapViewer && data.mapViewer.styles) || []).some(function(s) { return s.sld && s.sld.indexOf('vec:Heatmap') !== -1; })) { %*/
+            restrictWpsToAdministrators();
+            /*% } %*/
             createWorkspace(publisher);
             createDataStore(manager);
 
@@ -135,6 +138,20 @@ public class GeoServerInit {
             logger.error(e.getMessage(), e);
         }
     }
+
+    /*% if (((data.mapViewer && data.mapViewer.styles) || []).some(function(s) { return s.sld && s.sld.indexOf('vec:Heatmap') !== -1; })) { %*/
+    // Heatmap styles need GeoServer's WPS extension for its rendering transformation, but the
+    // extension also brings a WPS endpoint that runs processes for anonymous users. WMS rendering
+    // does not go through that service, so it can be closed to everyone but administrators.
+    private void restrictWpsToAdministrators() {
+        String acl = gsProp.getUrl() + "/rest/security/acl/services.json";
+        String rule = "{\"wps.*\":\"ROLE_ADMINISTRATOR\"}";
+        if (HTTPUtils.post(acl, rule, "application/json", gsProp.getUser(), gsProp.getPassword()) == null
+            && HTTPUtils.put(acl, rule, "application/json", gsProp.getUser(), gsProp.getPassword()) == null) {
+          logger.error("Could not restrict GeoServer's WPS service to administrators: it may be open to anonymous users");
+        }
+    }
+    /*% } %*/
 
     private void resetWorkspace(GeoServerRESTReader reader, GeoServerRESTPublisher publisher) {
         /*% if (feature.DM_DI_DF_GeoTIFF) { %*/

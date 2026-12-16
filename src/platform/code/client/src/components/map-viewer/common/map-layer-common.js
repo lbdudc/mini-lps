@@ -12,6 +12,9 @@ import layers from "../config-files/layers.json";
 import { getStyle } from "@/components/map-viewer/common/map-styles-common";
 /*% if (feature.MV_T_F_BasicSearch) { %*/
 import { searchCqlFilter } from "./search-common";
+import { drawAsSingleImage, isHeatmapLayer } from "./single-image-wms";
+import styles from "@/components/map-viewer/config-files/styles.json";
+import L from "leaflet";
 /*% } %*/
 import { GeoJSONLayer, WMSLayer, WMSLayerStyle } from "@lbdudc/map-viewer";
 /**
@@ -62,6 +65,7 @@ function createWMSLayer(json, layerParams, layerInMap = {}, /*% if (feature.MV_T
     availableStyles,
     defaultStyle
   );
+  if (isHeatmapLayer(json, styles)) drawAsSingleImage(L, layer.getLayer());
   // The layer's extent comes from the service's capabilities, and some services (a raster, a
   // remote WMS) give none: that must not surface as an error on the page. Whoever asks for
   // the extent (zoom to layer) still gets the failure.
