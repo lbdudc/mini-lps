@@ -21,9 +21,12 @@ final class ProxyGuard {
   /** The only names of this stack's own services the proxy talks to (compose service names). */
   static final Set<String> INTERNAL_SERVICES = Set.of("py-qgis-wps", "py-qgis-server");
 
-  /** Headers the browser may pass on: never credentials or cookies. */
+  /**
+   * Headers the browser may pass on: never credentials or cookies. The processing service hands
+   * out an X-Job-Realm with each job and answers 401 to any request on that job without it.
+   */
   static final Set<String> FORWARDED_HEADERS =
-      Set.of("content-type", "accept", "accept-language", "prefer");
+      Set.of("content-type", "accept", "accept-language", "prefer", "x-job-realm");
 
   private ProxyGuard() {}
 
