@@ -6,7 +6,7 @@
     {
       "name": "###<= normalize(property.name) >###",
       "class": "###<= String(property.class).split(' ')[0] >###"
-      ###< if (property.hidden) { >###,"hidden": true###< } >###
+      ###< if (!isPublicProperty(property)) { >###,"hidden": true###< } >###
       ###< if (property.valueMap) { >###,"valueMap": ###<= JSON.stringify(property.valueMap) >### ###< } >###
     }###< if (entity.properties.length -1 != propIndex) { >###,###< } >###
     ###< }); >###

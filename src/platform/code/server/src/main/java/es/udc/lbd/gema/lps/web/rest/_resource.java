@@ -68,9 +68,7 @@ import java.net.URI;
 /*% if (feature.MV_T_F_BasicSearch && geographicPropertyNames.length > 0) { %*/
 import es.udc.lbd.gema.lps.web.rest.custom.SearchHitDTO;
 /*% } %*/
-/*% if (feature.DM_DataExport) { %*/
 import java.nio.charset.StandardCharsets;
-/*% } %*/
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
@@ -123,14 +121,14 @@ public class /*%= normalize(context.name, true) %*/Resource {
     }
 
     @GetMapping("/export/tsv")
-    public ResponseEntity<String> getAllAsTSV(
+    public ResponseEntity<byte[]> getAllAsTSV(
         @RequestParam(value = "filters", required = false) List<String> filters,
         @RequestParam(value = "search", required = false) String search,
         @Spec(path = "id", params = "ids", paramSeparator = ',', spec = In.class) Specification</*%= normalize(context.name, true) %*/> idsSpec
     ) {
-        String tsvData = /*%= normalize(context.name) %*/Service.getAllAsTSV(filters, search, idsSpec);
+        byte[] tsvData = /*%= normalize(context.name) %*/Service.getAllAsTSV(filters, search, idsSpec).getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType("text/tab-separated-values"))
+            .contentType(MediaType.parseMediaType("text/tab-separated-values;charset=UTF-8"))
             .header("Content-Disposition", "attachment; filename=\"/*%= pluralize(normalize(context.name)) %*/.tsv\"")
             .body(tsvData);
     }
@@ -168,7 +166,7 @@ public class /*%= normalize(context.name, true) %*/Resource {
         @RequestParam(value = "search", required = false) String search
     ) {
         return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType("application/geo+json"))
+            .contentType(MediaType.parseMediaType("application/geo+json;charset=UTF-8"))
             .header("Content-Disposition", "attachment; filename=\"/*%= pluralize(normalize(context.name)) %*/.geojson\"")
             .body(/*%= normalize(context.name) %*/Service.exportGeoJson(filters, search));
     }

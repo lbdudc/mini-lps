@@ -351,7 +351,7 @@ function _getPropertiesLists(e, forms) {
     .filter(
       (p) =>
         (p.owner === undefined || p.owner) &&
-        !p.internal &&
+        _isPublic(p) &&
         geographicClasses.indexOf(p.class) === -1
     )
     .map((p) => {
@@ -365,7 +365,7 @@ function _getPropertiesLists(e, forms) {
 
 function _getPropertiesForms(e) {
   const sortedProperties = e.properties
-    .filter((p) => !p.internal)
+    .filter(_isPublic)
     .filter((p) => !geographicClasses.includes(p.class))
     .concat(e.properties.filter((p) => geographicClasses.includes(p.class)));
 
@@ -381,6 +381,12 @@ function _getPropertiesForms(e) {
     });
 }
 
+// Hidden in the QGIS attribute table, or only data for the map (label text): not in lists or
+// forms. The same rule as isPublicProperty in extra.js.
+function _isPublic(p) {
+  return !p.hidden && !p.internal;
+}
+
 function _sortProperties(props, entity) {
   const displayString = entity.displayString.replace("$", "");
   const idProp = props.find((p) => p.property === "id");
@@ -388,9 +394,9 @@ function _sortProperties(props, entity) {
 
   props = props.filter((p) => p !== idProp && p !== displayProp);
 
-  return displayProp !== idProp
-    ? [idProp, displayProp].concat(props)
-    : [idProp].concat(props);
+  return (displayProp !== idProp ? [idProp, displayProp] : [idProp])
+    .filter(Boolean)
+    .concat(props);
 }
 
 function menus(product) {

@@ -808,12 +808,19 @@ function appTitle(data) {
   return getExtraConfigFromSpec(data, "app_title", data.basicData.name);
 }
 
+/* Whether the app shows a property to the public: not one the QGIS attribute table hides
+   (hidden), nor one that only carries data to the map, such as computed label text (internal).
+   Lists, forms, search and downloads leave the others out; they stay in the database. */
+function isPublicProperty(p) {
+  return !p.hidden && !p.internal;
+}
+
 /* Database column names of the entity's text fields: what the map's search looks
    into for a layer GeoServer draws (a plain, lowercase SQL name each). */
 function searchableColumns(entity) {
   return (entity.properties || [])
     .filter(function(p) {
-      return String(p.class).split(" ")[0] == "String" && !p.hidden;
+      return String(p.class).split(" ")[0] == "String" && isPublicProperty(p);
     })
     .map(function(p) {
       return camelToSnake(normalize(p.name));

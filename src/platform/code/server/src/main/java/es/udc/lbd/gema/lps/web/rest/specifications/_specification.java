@@ -23,7 +23,7 @@ public class /*%= normalize(context.name, true) %*/Specification {
                 List<Predicate> predicates = new ArrayList<>();
                 String stringToFind = ("%" + search + "%").toLowerCase();
                 Path path = SpecificationUtil.getPath(root,null);
-                /*% context.properties.forEach(function(prop) {
+                /*% context.properties.filter(isPublicProperty).forEach(function(prop) {
                     var propertyClass = prop.class.split(' ')[0];
                     var propertyIsEntity =
                               data.dataModel.entities
