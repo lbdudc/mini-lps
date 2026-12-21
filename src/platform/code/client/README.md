@@ -92,3 +92,7 @@ This will update release version and CHANGELOG.md file on every commit on *main*
 ### Commit messages
 
 In order to making possible CI/CD pipeline works properly and that releases and CHANGELOG file are updated correctly, commit messages must follow [Angular Commit Message Conventions](https://semantic-release.gitbook.io/semantic-release/#commit-message-format).
+
+## License
+
+The code of this application was generated from [mini-lps](https://github.com/lbdudc/mini-lps) and is released under the MIT License (see the `LICENSE` file at the root of the application): you may use, change and redistribute it. The services it runs (PostgreSQL/PostGIS, GeoServer, QGIS Server and Py-QGIS-WPS, nginx, Redis...) are not part of it and keep their own licenses.
